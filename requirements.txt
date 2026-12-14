@@ -16,7 +16,8 @@ networkx>=3.0
 osmnx>=2.0.0
 geopandas>=1.0.0
 shapely>=2.0.0
-sqlalchemy>=2.0.0
+sqlalchemy[asyncio]>=2.0.0
+greenlet
 aiosqlite
 alembic
 argon2-cffi>=23.1.0
