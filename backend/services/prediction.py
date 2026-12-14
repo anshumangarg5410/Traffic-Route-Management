@@ -1,11 +1,31 @@
 
+import logging
 import joblib
 import pandas as pd
 
+logger = logging.getLogger(__name__)
+
 MODEL_PATH = "backend/models/traffic_model.pkl"
 
+
+def _load_or_rebuild_model(model_path: str = MODEL_PATH) -> dict:
+    """Load the serialized model artifact, rebuilding it if unpickling fails across versions."""
+    try:
+        return joblib.load(model_path)
+    except Exception as exc:
+        logger.warning(
+            "Failed to load model artifact %s (%s). Rebuilding with current scikit-learn...",
+            model_path,
+            exc,
+        )
+        from backend.ml.train import train_and_evaluate
+
+        train_and_evaluate(model_path=model_path, force_promote=True)
+        return joblib.load(model_path)
+
+
 # Load trained model
-saved_data = joblib.load(MODEL_PATH)
+saved_data = _load_or_rebuild_model(MODEL_PATH)
 
 pipeline = saved_data["pipeline"]
 low_threshold = saved_data["low_threshold"]
